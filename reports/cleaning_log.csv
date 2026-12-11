@@ -1,0 +1,17 @@
+step,table,rule,dimension,rows_affected,action,justification
+1,users,Duplicate user_id,Uniqueness,40,"Removed, first row kept",Repeated users would be double-counted in every user metric.
+2,users,"County spelling, case or spacing",Consistency,150,Trimmed and title-cased,One county written several ways would split every county summary.
+3,users,Device type spelling or case,Consistency,120,"Mapped to Android, iPhone, Feature phone",Same reason as county.
+4,users,Signup dates written as DD/MM/YYYY,Validity,120,Converted to real dates,"Day-first is the Kenyan convention and some dates have a day above 12, so month-first is impossible; all parsed."
+5,users,Signup date after the extract date,Timeliness,20,Signup date set to missing; user kept,"A signup cannot be in the future, but the user's transactions prove the account exists, so only the date is untrustworthy."
+6,users,"Personal identifiers removed (full_name, phone, national_id); user_id pseudonymised",Privacy,6000,"Dropped full_name, phone, national_id and user_id; kept a salted SHA-256 user_key","Data minimisation: the analysis needs none of them. 17,780 personal values removed; the 45 malformed national IDs and all missing or oddly formatted phones therefore need no repair. The key keeps each user distinguishable."
+7,transactions,Duplicate txn_id,Uniqueness,200,"Removed, first row kept",Repeated transactions would inflate volume and revenue.
+8,transactions,Dates written as DD/MM/YYYY,Validity,300,Converted to real dates,Same reason as signup dates.
+9,transactions,"Product spelling, case or spacing",Consistency,150,Trimmed and title-cased,'send money' and 'Send Money' must be one product.
+10,transactions,Date missing or unparseable,Validity,12,Set aside in quarantine,"A transaction without a valid date cannot be placed in any period, cohort or trend."
+11,transactions,Transactions dated after the extract date,Timeliness,31,Set aside in quarantine,"They cannot have happened yet; held for the data owner, not deleted."
+12,transactions,user_id not found in users,Consistency,50,Set aside in quarantine,"Without a user the transaction cannot be assigned to a channel, county or cohort."
+13,transactions,Missing amount,Completeness,40,Set aside in quarantine,"Amount is the core field, and imputing money values would invent revenue."
+14,transactions,Amount zero or negative,Validity,30,Set aside in quarantine,A payment cannot be zero or negative.
+15,transactions,Amount far above the normal range for its product,Accuracy,20,Set aside in quarantine,"Outside Q3 + 3 x IQR of log(amount) within the product; the true value is unknown, so it is held for review, not guessed."
+16,transactions,Transaction dated before the user's signup date,Accuracy,582,Set aside in quarantine,"A user cannot transact before signing up; either date may be wrong, so these are held for the data owner."
